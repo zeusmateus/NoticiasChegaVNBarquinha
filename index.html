@@ -1852,21 +1852,30 @@
     }
 
     function attemptMusicPlay(showNoticeOnUnlock = false) {
-      if (userMutedMusic) return;
+      if (userMutedMusic) {
+        musicPlaying = false;
+        syncMusicButtonUI();
+        return;
+      }
       const audio = document.getElementById("bgMusic");
       if (!audio) return;
       audio.muted = false;
       audio.volume = 1.0;
+      musicPlaying = true;
+      syncMusicButtonUI();
       audio.play().then(() => {
-        const wasPaused = !musicPlaying;
         musicPlaying = true;
         syncMusicButtonUI();
-        if (showNoticeOnUnlock && wasPaused) {
+        if (showNoticeOnUnlock) {
           showToast("Música iniciada (ON).");
         }
       }).catch(() => {
-        musicPlaying = false;
-        syncMusicButtonUI();
+        // Mantém em ON enquanto o utilizador não tiver desligado explicitamente (userMutedMusic === false)
+        // e arranca automaticamente no primeiro toque/clique/tecla.
+        if (!userMutedMusic) {
+          musicPlaying = true;
+          syncMusicButtonUI();
+        }
       });
     }
 
