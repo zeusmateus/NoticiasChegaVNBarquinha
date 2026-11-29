@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0A1E46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>CHEGA V.N. da Barquinha — Radar Informativo & Boletim Semanal</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --chega-navy: #0A1E46;
+      --chega-blue: #123478;
+      --chega-blue-light: #EBF1FC;
+      --chega-red: #C8102E;
+      --chega-red-dark: #9B0B22;
+      --chega-gold: #D4AF37;
+      --bg-page: #F2F4F8;
+      --bg-card: #FFFFFF;
+      --text-main: #111827;
+      --text-muted: #4B5563;
+      --border-light: #E5E7EB;
+      --shadow-sm: 0 2px 6px rgba(10, 30, 70, 0.06);
+      --shadow-md: 0 8px 22px rgba(10, 30, 70, 0.11);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      padding-bottom: 90px;
+    }
+
+    .top-tricolor {
+      height: 5px;
+      background: linear-gradient(90deg, #006600 0%, #006600 33%, #C8102E 33%, #C8102E 66%, #D4AF37 66%, #D4AF37 100%);
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, var(--chega-navy) 0%, var(--chega-blue) 100%);
+      color: #FFFFFF;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-box { display: flex; align-items: center; gap: 12px; }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #FFFFFF;
+      border: 2px solid var(--chega-gold);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-titles h1 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .official-pill {
+      background: var(--chega-gold);
+      color: var(--chega-navy);
+      font-size: 0.67rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .brand-titles p { font-size: 0.79rem; color: #D1DDF7; margin-top: 2px; }
+
+    .status-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .controls-top-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .period-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9px;
+      padding: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .period-btn {
+      border: none;
+      background: transparent;
+      color: #E2E8F0;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .period-btn.active {
+      background: var(--chega-gold);
+      color: var(--chega-navy);
+    }
+
+    .btn-music {
+      background: rgba(212, 175, 55, 0.2);
+      color: #FFFFFF;
+      border: 1px solid var(--chega-gold);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-music.playing {
+      background: var(--chega-gold);
+      color: var(--chega-navy);
+    }
+
+    .btn-top-fb, .btn-top-ig {
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-top-fb {
+      background: #1877F2;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-top-fb:hover {
+      background: #125EC0;
+    }
+
+    .btn-top-ig {
+      background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-top-ig:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-install {
+      background: var(--chega-gold);
+      color: var(--chega-navy);
+      border: 1px solid #FFF3B0;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+
+    .btn-install:hover {
+      filter: brightness(1.06);
+    }
+
+    .date-select {
+      background: rgba(255, 255, 255, 0.15);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .date-select option { color: #111827; background: #FFFFFF; }
+    .last-sync-text { color: #CBD5E1; font-size: 0.72rem; }
+
+    .container { max-width: 1020px; margin: 0 auto; padding: 16px; }
+
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .tabs-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .tab-btn.active {
+      background: var(--chega-navy);
+      border-color: var(--chega-navy);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tab-title { font-size: 0.96rem; font-weight: 800; }
+    .tab-sub { font-size: 0.73rem; color: var(--text-muted); font-weight: 500; }
+    .tab-btn.active .tab-sub { color: #CBD5E1; }
+
+    .tab-count {
+      margin-top: 3px;
+      background: var(--chega-blue-light);
+      color: var(--chega-navy);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .tab-btn.active .tab-count { background: var(--chega-red); color: #FFFFFF; }
+
+    .summary-box {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F4F7FE 100%);
+      border: 1px solid #C7D7F5;
+      border-left: 6px solid var(--chega-navy);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--chega-navy);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-metrics {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-chip {
+      background: var(--chega-navy);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+
+    .metric-chip.gold {
+      background: var(--chega-gold);
+      color: var(--chega-navy);
+    }
+
+    .summary-text {
+      font-size: 0.88rem;
+      color: #1F2937;
+      line-height: 1.6;
+    }
+
+    .agenda-box {
+      background: #FFFFFF;
+      border: 1px solid #FDE68A;
+      border-left: 6px solid var(--chega-gold);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .agenda-box h3 {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--chega-navy);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .agenda-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 10px;
+    }
+
+    .event-card {
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .event-date-badge {
+      background: var(--chega-navy);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 6px 8px;
+      border-radius: 8px;
+      text-align: center;
+      min-width: 62px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .event-info h4 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--chega-navy);
+      margin-bottom: 3px;
+    }
+
+    .event-info p {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .event-info a {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--chega-red);
+      text-decoration: none;
+    }
+
+    .action-bar {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      border-left: 5px solid var(--chega-red);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-info { max-width: 530px; }
+    .section-info h2 { font-size: 1.02rem; font-weight: 800; color: var(--chega-navy); }
+    .section-info p { font-size: 0.80rem; color: var(--text-muted); margin-top: 2px; }
+
+    .action-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-refresh { background: var(--chega-blue-light); color: var(--chega-navy); border: 1px solid #C7D7F5; }
+    .btn-fb { background: #1877F2; color: #FFFFFF; text-decoration: none; }
+    .btn-fb:hover { background: #125EC0; }
+    .btn-pdf { background: var(--chega-red); color: #FFFFFF; }
+    .btn-pdf-full { background: var(--chega-navy); color: #FFFFFF; border: 1px solid var(--chega-gold); }
+
+    .spin { display: inline-block; animation: spin 0.9s linear infinite; }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .pill {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--chega-navy);
+      color: #FFFFFF;
+      border-color: var(--chega-navy);
+    }
+
+    .search-input {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      font-family: inherit;
+      font-size: 0.81rem;
+      min-width: 220px;
+      background: #FFFFFF;
+    }
+
+    .news-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .news-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .news-card.is-chega {
+      border-left: 5px solid var(--chega-navy);
+      background: linear-gradient(to right, #F0F5FF 0%, #FFFFFF 22%);
+    }
+
+    .news-card.is-social {
+      border-left: 5px solid #2563EB;
+    }
+
+    .news-card.is-alert {
+      border-left: 5px solid #D97706;
+      background: linear-gradient(to right, #FFFBEB 0%, #FFFFFF 22%);
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.69rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .badge-feito { background: var(--chega-navy); color: #FFFFFF; }
+    .badge-chega { background: var(--chega-red); color: #FFFFFF; }
+    .badge-social { background: #DBEAFE; color: #1E40AF; }
+    .badge-alert { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+    .badge-normal { background: #F3F4F6; color: #374151; }
+
+    .card-time { font-size: 0.74rem; color: var(--text-muted); font-weight: 500; }
+
+    .news-title {
+      font-size: 1.01rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      line-height: 1.38;
+    }
+
+    .news-title a { color: inherit; text-decoration: none; }
+    .news-title a:hover { color: var(--chega-blue); text-decoration: underline; }
+
+    .news-summary { font-size: 0.87rem; color: var(--text-muted); margin-bottom: 11px; }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 9px;
+      border-top: 1px solid #F3F4F6;
+      font-size: 0.78rem;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .source-tag { font-weight: 700; color: var(--chega-navy); }
+    .footer-actions { display: flex; align-items: center; gap: 12px; }
+
+    .share-btn {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .read-link { color: var(--chega-red); font-weight: 700; text-decoration: none; }
+
+    .sources-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .sources-box {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 15px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sources-box h3 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--chega-navy);
+      margin-bottom: 10px;
+      border-bottom: 2px solid var(--chega-blue-light);
+      padding-bottom: 6px;
+    }
+
+    .quick-links { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .quick-link {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--chega-navy);
+      background: var(--chega-blue-light);
+      padding: 5px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid #D5E2FA;
+    }
+
+    .quick-link:hover { background: var(--chega-navy); color: #FFFFFF; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      background: #FFFFFF;
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.90rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--chega-navy);
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+      transition: transform 0.25s ease;
+      border: 1px solid var(--chega-gold);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer.app-footer {
+      max-width: 1020px;
+      margin: 28px auto 0;
+      padding: 16px;
+      text-align: center;
+      border-top: 2px solid #D5E2FA;
+      color: var(--chega-navy);
+      font-size: 0.84rem;
+    }
+
+    footer.app-footer .creator-badge {
+      display: inline-block;
+      background: var(--bg-card);
+      border: 1px solid #C7D7F5;
+      border-left: 4px solid var(--chega-red);
+      padding: 10px 18px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    footer.app-footer .militante-tag { color: var(--chega-red); font-weight: 800; }
+    footer.app-footer .version-tag {
+      display: inline-block;
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-tricolor"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-box">
+        <img src="./icon-192.png" alt="CHEGA Concelhia V.N. da Barquinha" class="brand-logo" id="logoImg" />
+        <div class="brand-titles">
+          <h1>CHEGA • V.N. da Barquinha <span class="official-pill">V2.7.1</span></h1>
+          <p>Boletim Diário & Resumo Semanal • Concelho, Santarém & Nacional</p>
+        </div>
+      </div>
+
+      <div class="status-panel">
+        <div class="controls-top-row">
+          <div class="period-toggle" role="group" aria-label="Período do boletim">
+            <button class="period-btn active" id="btnPeriodDay" onclick="setPeriod('day')">Hoje / Dia</button>
+            <button class="period-btn" id="btnPeriodWeek" onclick="setPeriod('week')">Resumo Semanal (7d)</button>
+          </div>
+          <button class="btn-music playing" id="btnMusic" onclick="toggleMusic()" title="Ligar ou desligar música da app">🎵 Música: ON</button>
+          <a class="btn-top-fb" id="btnTopFb" href="https://www.facebook.com/share/1JPvQ2VEVF/" target="_blank" rel="noopener" title="Facebook oficial do CHEGA V.N. da Barquinha">📘 FB</a>
+          <a class="btn-top-ig" id="btnTopIg" href="https://www.instagram.com/chegavilanovadabarquinha?fqnt=MTFoeDFrcTd5ajl2dQ==" target="_blank" rel="noopener" title="Instagram oficial do CHEGA V.N. da Barquinha">📸 IG</a>
+          <button class="btn-install" id="btnInstallApp" onclick="installPWA()" title="Instalar a aplicação no dispositivo">📲 Instalar App</button>
+          <audio id="bgMusic" src="./musica.mp3" loop preload="auto"></audio>
+          <select id="dateSelector" class="date-select" aria-label="Selecionar dia" onchange="changeSelectedDate(this.value)"></select>
+        </div>
+        <div class="last-sync-text" id="lastSyncText">A sincronizar fontes oficiais...</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs-grid" aria-label="Âmbito das notícias">
+      <button class="tab-btn active" data-tab="local" onclick="switchTab('local')">
+        <span class="tab-title">Local</span>
+        <span class="tab-sub">V.N. Barquinha, Freguesias & Agenda</span>
+        <span class="tab-count" id="count-local">0</span>
+      </button>
+
+      <button class="tab-btn" data-tab="vizinhos" onclick="switchTab('vizinhos')">
+        <span class="tab-title">Concelhos Vizinhos</span>
+        <span class="tab-sub">Torres Novas, Tomar, Entroncamento, Constância, Abrantes, Golegã</span>
+        <span class="tab-count" id="count-vizinhos">0</span>
+      </button>
+
+      <button class="tab-btn" data-tab="distrital" onclick="switchTab('distrital')">
+        <span class="tab-title">Distrital</span>
+        <span class="tab-sub">CHEGA Santarém & Médio Tejo</span>
+        <span class="tab-count" id="count-distrital">0</span>
+      </button>
+
+      <button class="tab-btn" data-tab="nacional" onclick="switchTab('nacional')">
+        <span class="tab-title">Nacional</span>
+        <span class="tab-sub">Partido CHEGA & Utilidade PT</span>
+        <span class="tab-count" id="count-nacional">0</span>
+      </button>
+    </nav>
+
+    <section class="summary-box" id="summaryBox">
+      <div class="summary-header">
+        <div class="summary-title" id="summaryBoxTitle">📋 Resumo Executivo — Local</div>
+        <div class="summary-metrics">
+          <span class="metric-chip" id="metricTotal">0 Notícias</span>
+          <span class="metric-chip gold" id="metricEvents">0 Eventos na Agenda</span>
+        </div>
+      </div>
+      <p class="summary-text" id="summaryBoxText">A carregar síntese informativa...</p>
+    </section>
+
+    <section class="agenda-box" id="agendaBox">
+      <h3>
+        <span>📅 Agenda & Eventos Programados no Concelho</span>
+        <span style="font-size:0.74rem; color:#6B7280; font-weight:600;">Extraído do Município, Juntas de Freguesia e Imprensa Local</span>
+      </h3>
+      <div class="agenda-grid" id="agendaGrid"></div>
+    </section>
+
+    <section class="action-bar">
+      <div class="section-info">
+        <h2 id="sectionHeading">Notícias Locais — Vila Nova da Barquinha e Freguesias</h2>
+        <p id="sectionDesc">Município de V.N. da Barquinha, Juntas de Freguesia (Atalaia, Praia do Ribatejo, Tancos, V.N. Barquinha), Escolas, Bombeiros e agenda local.</p>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-refresh" id="btnRefresh" onclick="manualRefresh()">
+          <span id="refreshIcon">↻</span>
+          <span id="refreshLabel">Atualizar Agora</span>
+        </button>
+
+        <button class="btn btn-pdf" onclick="generatePDF(false)">
+          <span>📄</span>
+          <span>PDF desta Secção</span>
+        </button>
+
+        <button class="btn btn-pdf-full" onclick="generatePDF(true)">
+          <span>📑</span>
+          <span>Boletim PDF Completo</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="filter-row">
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all" onclick="setFilter('all')">Todas (<span id="f-all">0</span>)</button>
+        <button class="pill" data-filter="chega" onclick="setFilter('chega')">Ações & CHEGA (<span id="f-chega">0</span>)</button>
+        <button class="pill" data-filter="social" onclick="setFilter('social')">Páginas Oficiais / Redes (<span id="f-social">0</span>)</button>
+        <button class="pill" data-filter="alert" onclick="setFilter('alert')">Avisos & Tempo (<span id="f-alert">0</span>)</button>
+      </div>
+
+      <input
+        type="search"
+        class="search-input"
+        id="searchInput"
+        placeholder="Pesquisar freguesia, evento, página..."
+        oninput="renderNews()"
+      />
+    </div>
+
+    <section class="news-list" id="newsList" aria-live="polite"></section>
+    <section class="sources-grid" id="sourcesDirectory"></section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="creator-badge">
+      Projeto desenvolvido por <strong>João Louro</strong><br/>
+      <span class="militante-tag">Militante do Partido CHEGA N.º 63239</span><br/>
+      <span class="version-tag">Versão da app: V2.7.1 (Estática / Multi-Host)</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SECTION_META = {
+      local: {
+        title: "Notícias Locais — Vila Nova da Barquinha e Freguesias",
+        pdfTitle: "BOLETIM LOCAL — VILA NOVA DA BARQUINHA E FREGUESIAS",
+        desc: "Município de V.N. da Barquinha, Juntas de Freguesia (Atalaia, Praia do Ribatejo, Tancos, V.N. Barquinha), Escolas, Bombeiros e agenda local."
+      },
+      vizinhos: {
+        title: "Concelhos Vizinhos — Torres Novas, Tomar, Entroncamento, Constância, Abrantes e Golegã",
+        pdfTitle: "BOLETIM CONCELHOS VIZINHOS — TORRES NOVAS, TOMAR, ENTORCAMENTO, CONSTÂNCIA, ABRANTES E GOLEGÃ",
+        desc: "Notícias e iniciativas dos concelhos vizinhos em separado para não misturar com o foco estrito em Vila Nova da Barquinha."
+      },
+      distrital: {
+        title: "Notícias Distritais — CHEGA Santarém e Médio Tejo",
+        pdfTitle: "BOLETIM DISTRITAL — SANTARÉM E MÉDIO TEJO",
+        desc: "Página oficial CHEGA Distrital de Santarém, deputados, autarcas e meios de comunicação regionais."
+      },
+      nacional: {
+        title: "Notícias Nacionais — Partido CHEGA & Utilidade Portugal",
+        pdfTitle: "BOLETIM NACIONAL — PARTIDO CHEGA & UTILIDADE PÚBLICA",
+        desc: "Páginas oficiais do Partido CHEGA e André Ventura, CHEGA TV, imprensa nacional, IPMA e Proteção Civil."
+      }
+    };
+
+    let activeTab = "local";
+    let activeFilter = "all";
+    let activePeriod = "day";
+    let selectedDate = getTodayKey();
+    let fontesConfig = null;
+
+    let storeData = {
+      date: selectedDate,
+      lastUpdated: null,
+      summaries: { local: "", vizinhos: "", distrital: "", nacional: "" },
+      events: [],
+      local: [],
+      vizinhos: [],
+      distrital: [],
+      nacional: []
+    };
+
+    function getTodayKey(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() - offsetDays);
+      return new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Europe/Lisbon",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(d);
+    }
+
+    function initDateSelector() {
+      const sel = document.getElementById("dateSelector");
+      sel.innerHTML = "";
+      for (let i = 0; i < 7; i++) {
+        const key = getTodayKey(i);
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = i === 0 ? `Hoje (${key})` : i === 1 ? `Ontem (${key})` : key;
+        sel.appendChild(opt);
+      }
+      sel.value = selectedDate;
+    }
+
+    async function loadFontesConfigClient() {
+      try {
+        const res = await fetch("./fontes-config.json?t=" + Date.now());
+        if (res.ok) {
+          fontesConfig = await res.json();
+          renderSourcesDirectory();
+        }
+      } catch (e) {}
+    }
+
+    function renderSourcesDirectory() {
+      const dir = document.getElementById("sourcesDirectory");
+      if (!dir || !fontesConfig) return;
+
+      const blocks = [
+        { key: "local", title: "Páginas Oficiais Locais (Município & Freguesias)" },
+        { key: "vizinhos", title: "Concelhos Vizinhos (Torres Novas, Tomar, Entroncamento, Constância, Abrantes, Golegã)" },
+        { key: "distrital", title: "Páginas Oficiais Distritais (Santarém)" },
+        { key: "nacional", title: "Páginas Oficiais Nacionais (Partido CHEGA)" }
+      ];
+
+      dir.innerHTML = blocks.map((b) => {
+        const list = fontesConfig[b.key]?.paginas_oficiais_web_e_redes || [];
+        const linksHtml = list.map((item) =>
+          `<a class="quick-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.nome)}</a>`
+        ).join("");
+        return `
+          <div class="sources-box">
+            <h3>${b.title}</h3>
+            <div class="quick-links">${linksHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getCacheKey() {
+      return activePeriod === "week" ? "chega_v2_7_1_week" : "chega_v2_7_1_day_" + selectedDate;
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(getCacheKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          for (const c of ["local", "vizinhos", "distrital", "nacional"]) {
+            if (Array.isArray(parsed[c])) {
+              parsed[c] = parsed[c].filter((x) => isClientAllowed(x.title || "", x.summary || "", x.source || "", x.url || "", c));
+            }
+          }
+          storeData = parsed;
+          return true;
+        }
+      } catch (e) {}
+      storeData = {
+        date: selectedDate,
+        lastUpdated: null,
+        summaries: { local: "", vizinhos: "", distrital: "", nacional: "" },
+        events: [],
+        local: [],
+        vizinhos: [],
+        distrital: [],
+        nacional: []
+      };
+      return false;
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(getCacheKey(), JSON.stringify(storeData));
+      } catch (e) {}
+    }
+
+    const FALLBACK_QUERIES = {
+      local: [
+        '"Vila Nova da Barquinha" -brasil -aracaju -seixal',
+        '"Barquinha" ("Vila Nova da Barquinha" OR "CMBarquinha" OR "Atalaia" OR "Tancos" OR "Praia do Ribatejo" OR "Almourol") -brasil -aracaju -seixal',
+        '("Atalaia" ("Vila Nova da Barquinha" OR "Barquinha" OR "Freguesia da Atalaia" OR "Junta de Freguesia da Atalaia")) -seixal -fundão -fundao -lourinhã -lourinha -brasil',
+        '"Tancos" ("Barquinha" OR "Militar" OR "Paraquedistas" OR "Tejo") -brasil -aracaju',
+        '"Praia do Ribatejo" -brasil -aracaju',
+        '"Almourol" -brasil -aracaju',
+        '"CHEGA" ("Vila Nova da Barquinha" OR "Barquinha") -brasil -aracaju -seixal',
+        'site:cm-vnbarquinha.pt -brasil -aracaju',
+        'site:omirante.pt ("Barquinha" OR "Atalaia" "Barquinha" OR "Tancos" OR "Praia do Ribatejo") -seixal -brasil',
+        'site:mediotejo.net ("Barquinha" OR "Atalaia" "Barquinha" OR "Tancos" OR "Praia do Ribatejo") -seixal -brasil'
+      ],
+      vizinhos: [
+        '"Entroncamento" (CHEGA OR câmara OR câmara municipal OR presidente OR município OR notícia OR evento) -brasil -aracaju',
+        '"Entroncamento" Portugal -brasil -aracaju',
+        '"Torres Novas" Portugal -brasil -aracaju',
+        '"Tomar" Portugal -brasil -aracaju',
+        '"Constância" OR "Constancia" Portugal -brasil -aracaju',
+        '"Abrantes" Portugal -brasil -aracaju',
+        '"Golegã" OR "Golega" Portugal -brasil -aracaju',
+        '(site:mediotejo.net OR site:omirante.pt OR site:entroncamentoonline.pt) ("Entroncamento" OR "Torres Novas" OR "Tomar" OR "Abrantes" OR "Constância" OR "Golegã") -brasil'
+      ],
+      distrital: [
+        '"Santarém" OR "Santarem" Portugal -brasil -aracaju',
+        '"Médio Tejo" OR "Medio Tejo" -brasil -aracaju',
+        '"CHEGA" ("Santarém" OR "Santarem" OR "Médio Tejo" OR "Medio Tejo") -brasil -aracaju',
+        '(site:mediotejo.net OR site:omirante.pt OR site:rederegional.com) ("Santarém" OR "Santarem" OR "Médio Tejo" OR "CHEGA") -brasil'
+      ],
+      nacional: [
+        '"André Ventura" -brasil -aracaju',
+        '"Partido CHEGA" OR "CHEGA" Portugal -brasil -aracaju',
+        '"Grupo Parlamentar do CHEGA" OR "CHEGA TV" -brasil -aracaju',
+        '"Assembleia da República" OR "Orçamento do Estado" Portugal -brasil -aracaju',
+        'IPMA OR "Proteção Civil" Portugal -brasil -aracaju'
+      ]
+    };
+
+    const NON_PT_BLOCK = [".com.br", "brasil", "brasileiro", "lula", "bolsonaro", "são paulo", "rio de janeiro", "aracaju", "aracujo", "sergipe", "cabo verde", "angola", "moçambique"];
+    const CHEGA_KW = ["chega", "andré ventura", "andre ventura", "concelhia", "distrital de santarém", "distrital de santarem"];
+    const NEG_CHEGA_KW = [
+      "acusa o chega", "psd acusa", "ps acusa", "cdu acusa",
+      "com o ps", "ao ps", "aliança com o ps", "alianca com o ps", "coligação com o ps", "coligacao com o ps",
+      "entendimento com o ps", "acordo com o ps", "viabiliza", "bloco central",
+      "escândalo", "escandalo", "crise interna", "racism", "xenofob", "extrema-direita", "extrema direita",
+      "critica o chega", "criticas ao chega", "críticas ao chega", "criticado pelo chega", "criticado por chega"
+    ];
+
+    const OTHER_PARTIES_KW = [
+      " cdu", "cdu ", "pcp", "comunista", "bloco de esquerda", " be ", "iniciativa liberal", " il ",
+      "livre ", "cds", "pan ", "partido socialista", " ps ", "socialista", "psd ", "partido social democrata",
+      "social-democrata", "governo", "primeiro-ministro", "primeiro ministro", "ministro", "ministros"
+    ];
+
+    const OTHER_PARTY_PRAISE_KW = [
+      "grande vitória de", "grande vitoria de", "vitória histórica de", "vitoria historica de",
+      "sucesso do ps", "sucesso do psd", "sucesso do governo", "sucesso da cdu", "sucesso do be", "sucesso da il",
+      "mérito do ps", "merito do ps", "mérito do psd", "merito do psd", "mérito do governo", "merito do governo",
+      "apoio da câmara", "apoio da camara", "candidatura aprovada", "protocolo assinado", "prémio", "premio"
+    ];
+
+    const CRITICISM_KW = [
+      "crítica", "critica", "críticas", "criticas", "criticar", "critica a", "critica o", "critica os", "critica as",
+      "denuncia", "denúncia", "acusa", "reprova", "rejeita", "contesta", "chumba", "falha", "falhas",
+      "abandono", "esquecimento", "incompetência", "incompetencia", "promessas por cumprir", "atraso", "atrasos",
+      "despesismo", "impostos", "dívida", "divida", "fracasso", "problemas", "incumprimento", "recusa", "critica governo", "critica o governo"
+    ];
+
+    const PARLIAMENT_LAW_KW = [
+      "parlamento", "assembleia da república", "assembleia da republica", "lei", "leis", "aprovada", "aprovadas",
+      "aprovado", "aprovados", "orçamento do estado", "orçamento", "orcamento", "oe2027", "oe 2027", "proposta de lei", "diploma", "votação", "votacao"
+    ];
+
+    const ALERT_KW = ["ipma", "meteorologia", "aviso", "cheia", "cheias", "caudal", "rio tejo", "barragem", "proteção civil", "protecao civil", "anepc"];
+    const EVENT_KW = [
+      "evento", "eventos", "agenda", "programa", "programação", "programacao", "cartaz",
+      "feira", "feiras", "mercado", "mercados", "mercado de natal", "mercados de natal", "feira de natal",
+      "natal", "iluminação", "iluminacao", "concerto", "concertos", "música", "musica", "teatro",
+      "dança", "danca", "exposição", "exposicao", "mostra", "sessão", "sessao", "assembleia",
+      "reunião", "reuniao", "edital", "aviso", "convite", "inscrição", "inscricao", "inscrições", "inscricoes",
+      "colóquio", "palestra", "workshop", "caminhada", "corrida", "prova", "torneio", "desporto",
+      "festa", "festas", "romaria", "festival", "comemoração", "comemoracao", "celebração", "celebracao",
+      "inauguração", "inauguracao", "apresentação", "apresentacao", "lançamento", "lancamento",
+      "atalaia", "tancos", "praia do ribatejo", "vila nova da barquinha"
+    ];
+
+    function clientFingerprint(t) {
+      return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter((w) => w.length > 3).slice(0, 7).join("-");
+    }
+
+    const NEIGHBOR_CONCELHOS_KW = [
+      "torres novas", "tomar", "entroncamento", "constância", "constancia", "abrantes", "golegã", "golega",
+      "ourém", "ourem", "alcanena", "ferreira do zêzere", "ferreira do zezere", "sardoal", "mação", "macao", "sertã", "serta"
+    ];
+
+    function isLocalRelevantItem(title, summary, source, url) {
+      const full = `${title} ${summary} ${source} ${url}`.toLowerCase();
+
+      const otherAtalaiaContexts = [
+        "seixal", "quinta da atalaia", "festa do avante", "avante", "corroios", "amora",
+        "fundão", "fundao", "lourinhã", "lourinha", "setúbal", "setubal", "almada", "barreiro", "moita"
+      ];
+      const hasOtherAtalaiaContext = otherAtalaiaContexts.some((k) => full.includes(k));
+      const hasBarquinhaContext = (
+        full.includes("barquinha") ||
+        full.includes("cm-vnbarquinha") ||
+        full.includes("visitbarquinha") ||
+        full.includes("tancos") ||
+        full.includes("praia do ribatejo") ||
+        full.includes("almourol") ||
+        full.includes("freguesia da atalaia") ||
+        full.includes("junta de freguesia da atalaia")
+      );
+
+      if (full.includes("atalaia") && !hasBarquinhaContext) {
+        return false;
+      }
+      if (full.includes("atalaia") && hasOtherAtalaiaContext && !full.includes("vila nova da barquinha") && !full.includes("cm-vnbarquinha")) {
+        return false;
+      }
+
+      return (
+        full.includes("barquinha") ||
+        full.includes("cm-vnbarquinha") ||
+        full.includes("visitbarquinha") ||
+        (full.includes("atalaia") && hasBarquinhaContext) ||
+        full.includes("tancos") ||
+        full.includes("praia do ribatejo") ||
+        full.includes("almourol")
+      );
+    }
+
+    function isNeighborRelevantItem(title, summary, source, url) {
+      const full = `${title} ${summary} ${source} ${url}`.toLowerCase();
+      return NEIGHBOR_CONCELHOS_KW.some((c) => full.includes(c));
+    }
+
+    function hasOtherParty(fullText) {
+      const padded = ` ${fullText} `;
+      return OTHER_PARTIES_KW.some((p) => padded.includes(p)) ||
+        padded.includes(" cdu") || padded.includes("pcp") || padded.includes("bloco de esquerda") ||
+        padded.includes("iniciativa liberal") || padded.includes("partido socialista");
+    }
+
+    function isClientAllowed(title, summary, source, url, cat = null) {
+      const full = `${title} ${summary} ${source} ${url}`.toLowerCase();
+      if (NON_PT_BLOCK.some((k) => full.includes(k))) return false;
+      if (full.includes("atalaia") && (full.includes("seixal") || full.includes("quinta da atalaia") || full.includes("fundão") || full.includes("fundao") || full.includes("lourinhã") || full.includes("lourinha")) && !full.includes("vila nova da barquinha")) return false;
+
+      const isChega = CHEGA_KW.some((k) => full.includes(k));
+      if (isChega && NEG_CHEGA_KW.some((k) => full.includes(k))) return false;
+
+      if (!isChega && hasOtherParty(full)) {
+        const isExplicitPraise = OTHER_PARTY_PRAISE_KW.some((p) => full.includes(p));
+        if (isExplicitPraise) return false;
+      }
+
+      if (cat === "local" && !isLocalRelevantItem(title, summary, source, url)) return false;
+      if (cat === "vizinhos" && !isNeighborRelevantItem(title, summary, source, url)) return false;
+      return true;
+    }
+
+    const POSITIVE_CHEGA_KW = [
+      "proposta", "iniciativa", "apoio", "defende", "exige", "conquista", "vitória", "vitoria",
+      "eleito", "assembleia", "câmara", "camara", "junta", "concelhia", "visita", "sessão", "sessao",
+      "aprovad", "medida", "projeto", "plano", "comunicado", "ação", "acao", "mobilização", "mobilizacao", "urgência", "urgencia"
+    ];
+
+    function clientClassify(title, summary, source, url, cat, customLabel = null) {
+      const full = `${title} ${summary} ${source} ${url}`.toLowerCase();
+      const isSocial = full.includes("facebook.com") || full.includes("instagram.com") || full.includes("youtube.com") || Boolean(customLabel);
+      const isChega = CHEGA_KW.some((k) => full.includes(k));
+      const isPositiveChega = isChega && (POSITIVE_CHEGA_KW.some((k) => full.includes(k)) || CRITICISM_KW.some((k) => full.includes(k)) || PARLIAMENT_LAW_KW.some((k) => full.includes(k)));
+      const hasCriticismToOthers = !isChega && hasOtherParty(full) && CRITICISM_KW.some((c) => full.includes(c));
+      const isUtilityAlert = ALERT_KW.some((k) => full.includes(k));
+      const isEvent = EVENT_KW.some((k) => full.includes(k));
+      const isParliamentLaw = PARLIAMENT_LAW_KW.some((k) => full.includes(k));
+
+      let badge = customLabel ? "Página Oficial" : "Notícia / Utilidade PT";
+      let priority = isSocial ? 4 : 1;
+
+      if (isPositiveChega) { badge = "Destaque CHEGA"; priority = 10; }
+      else if (isChega) { badge = "Atividade CHEGA"; priority = 9; }
+      else if (isParliamentLaw && !hasOtherParty(full)) { badge = "Parlamento / OE & Leis"; priority = 8; }
+      else if (hasCriticismToOthers) { badge = "Crítica a Outros Partidos"; priority = 7; }
+      else if (isEvent) { badge = "Agenda / Evento & Natal"; priority = 5; }
+      else if (isUtilityAlert) { badge = "Aviso / Utilidade Pública"; priority = 3; }
+      else if (cat === "local") { badge = isSocial ? "Facebook / Rede Oficial" : "Interesse Concelhio"; priority = isSocial ? 4 : 2; }
+
+      return { badge, priority, highlight: priority >= 3, isChega, isPositiveAction: isPositiveChega, isUtilityAlert, isSocial, isEvent, isParliamentLaw, hasCriticismToOthers };
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 4500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function parseFeedPayload(text) {
+      if (!text) return [];
+      const trimmed = text.trim();
+      if (trimmed.startsWith("{")) {
+        const j = JSON.parse(trimmed);
+        if (Array.isArray(j.items) && j.items.length > 0) {
+          return j.items.map((it) => ({
+            title: (it.title || "").trim(),
+            author: (it.author || "").trim(),
+            description: it.description || "",
+            link: it.link || "",
+            pubDate: it.pubDate || ""
+          }));
+        }
+        if (typeof j.contents === "string" && j.contents.length > 0) {
+          return parseFeedPayload(j.contents);
+        }
+        return [];
+      }
+      if (trimmed.includes("<item>") || trimmed.includes("<entry")) {
+        const doc = new DOMParser().parseFromString(trimmed, "text/xml");
+        const itemNodes = Array.from(doc.querySelectorAll("item"));
+        if (itemNodes.length > 0) {
+          return itemNodes.map((el) => ({
+            title: (el.querySelector("title")?.textContent || "").trim(),
+            author: (el.querySelector("source")?.textContent || el.querySelector("author")?.textContent || "").trim(),
+            description: el.querySelector("description")?.textContent || el.querySelector("summary")?.textContent || "",
+            link: (el.querySelector("link")?.textContent || "").trim(),
+            pubDate: el.querySelector("pubDate")?.textContent || el.querySelector("updated")?.textContent || ""
+          }));
+        }
+        const entryNodes = Array.from(doc.querySelectorAll("entry"));
+        if (entryNodes.length > 0) {
+          return entryNodes.map((el) => {
+            const linkEl = el.querySelector("link[href]") || el.querySelector("link");
+            const href = linkEl ? (linkEl.getAttribute("href") || linkEl.textContent || "").trim() : "";
+            return {
+              title: (el.querySelector("title")?.textContent || "").trim(),
+              author: (el.querySelector("author name")?.textContent || el.querySelector("author")?.textContent || "").trim(),
+              description: el.querySelector("summary")?.textContent || el.querySelector("content")?.textContent || "",
+              link: href,
+              pubDate: el.querySelector("updated")?.textContent || el.querySelector("published")?.textContent || ""
+            };
+          });
+        }
+      }
+      return [];
+    }
+
+    async function fetchFeedViaProxies(rssUrl) {
+      const proxies = [
+        `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(rssUrl)}`,
+        `https://api.allorigins.win/get?url=${encodeURIComponent(rssUrl)}`
+      ];
+
+      const attempts = proxies.map(async (pUrl) => {
+        try {
+          const r = await fetchWithTimeout(pUrl, 2600);
+          if (!r.ok) return [];
+          const text = await r.text();
+          return parseFeedPayload(text);
+        } catch (e) {
+          return [];
+        }
+      });
+
+      const results = await Promise.all(attempts);
+      for (const items of results) {
+        if (Array.isArray(items) && items.length > 0) return items;
+      }
+      return [];
+    }
+
+    function sortCategoryItems(arr) {
+      return arr.sort((a, b) => {
+        const entA = `${a.title} ${a.summary}`.toLowerCase().includes("entroncamento") ? 5 : 0;
+        const entB = `${b.title} ${b.summary}`.toLowerCase().includes("entroncamento") ? 5 : 0;
+        const chegaBoostA = (a.isChega ? 10 : 0) + entA;
+        const chegaBoostB = (b.isChega ? 10 : 0) + entB;
+        const evBoostA = a.isEvent ? 3 : 0;
+        const evBoostB = b.isEvent ? 3 : 0;
+        const parlBoostA = a.isParliamentLaw ? 3 : 0;
+        const parlBoostB = b.isParliamentLaw ? 3 : 0;
+        return ((b.priority || 1) + chegaBoostB + evBoostB + parlBoostB) - ((a.priority || 1) + chegaBoostA + evBoostA + parlBoostA) || new Date(b.pubDate) - new Date(a.pubDate);
+      });
+    }
+
+    function rebuildSummariesAndEvents() {
+      const localEvents = (storeData.local || [])
+        .filter((x) => isLocalRelevantItem(x.title, x.summary, x.source, x.url))
+        .slice(0, 30)
+        .map((x) => ({
+          id: x.id,
+          dateTag: `${x.title} ${x.summary}`.toLowerCase().includes("atalaia") ? "ATALAIA" :
+                   `${x.title} ${x.summary}`.toLowerCase().includes("tancos") ? "TANCOS" :
+                   `${x.title} ${x.summary}`.toLowerCase().includes("praia do ribatejo") ? "PRAIA RIBATEJO" : "V.N. BARQUINHA",
+          title: x.title,
+          summary: x.summary,
+          source: x.source,
+          url: x.url
+        }));
+      storeData.events = localEvents;
+
+      storeData.summaries = {
+        local: storeData.local.length ? `Recolhidas ${storeData.local.length} atualizações locais (notícias, mercados de Natal e agenda) sobre Vila Nova da Barquinha e freguesias. Destaques: ${storeData.local.slice(0, 2).map((i) => i.title).join("; ")}.` : "A aguardar novas publicações indexadas para Vila Nova da Barquinha e freguesias.",
+        vizinhos: (storeData.vizinhos || []).length ? `Recolhidas ${storeData.vizinhos.length} atualizações, eventos e agendas dos concelhos vizinhos (Torres Novas, Tomar, Entroncamento, Constância, Abrantes, Golegã). Destaques: ${storeData.vizinhos.slice(0, 2).map((i) => i.title).join("; ")}.` : "A aguardar novas publicações indexadas dos concelhos vizinhos.",
+        distrital: storeData.distrital.length ? `Recolhidas ${storeData.distrital.length} atualizações, eventos e agendas distritais (Santarém e Médio Tejo). Destaques: ${storeData.distrital.slice(0, 2).map((i) => i.title).join("; ")}.` : "A aguardar novas publicações indexadas do distrito de Santarém e Médio Tejo.",
+        nacional: storeData.nacional.length ? `Recolhidas ${storeData.nacional.length} atualizações nacionais, Parlamento/OE2027, leis aprovadas, eventos e utilidade pública. Destaques: ${storeData.nacional.slice(0, 2).map((i) => i.title).join("; ")}.` : "A aguardar novas publicações indexadas a nível nacional."
+      };
+    }
+
+    let isSyncRunning = false;
+
+    async function fetchCategoryFast(cat, whenParam = "when:30d") {
+      const batchSize = 8;
+      const existingList = (storeData[cat] || []).filter((x) =>
+        isClientAllowed(x.title || "", x.summary || "", x.source || "", x.url || "", cat)
+      );
+      const map = new Map(existingList.map((x) => [x.id, x]));
+      const queries = [...FALLBACK_QUERIES[cat]];
+      const cfgPages = (fontesConfig && fontesConfig[cat] && fontesConfig[cat].paginas_oficiais_web_e_redes) || [];
+      for (const p of cfgPages) {
+        if (p.query && !queries.includes(p.query)) queries.push(p.query);
+      }
+
+      const addItems = (items, defaultSource = "Fonte Oficial / Imprensa") => {
+        for (const it of items) {
+          let title = (it.title || "").trim();
+          let source = (it.author || "").trim();
+          if (!source && title.includes(" - ")) {
+            const parts = title.split(" - ");
+            source = parts.pop().trim();
+            title = parts.join(" - ").trim();
+          }
+          source = source || defaultSource;
+          const summary = (it.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 280) || "Consulte a publicação completa e hiperligação na fonte original.";
+          if (!title || !it.link || !isClientAllowed(title, summary, source, it.link, cat)) continue;
+          const id = clientFingerprint(title) || btoa(unescape(encodeURIComponent(title.slice(0, 36))));
+          if (!map.has(id)) {
+            map.set(id, {
+              id,
+              category: cat,
+              title,
+              summary,
+              source,
+              url: it.link,
+              pubDate: it.pubDate ? new Date(it.pubDate.replace(" ", "T") + "Z").toISOString() : new Date().toISOString(),
+              collectedAt: new Date().toISOString(),
+              ...clientClassify(title, summary, source, it.link, cat)
+            });
+          }
+        }
+      };
+
+      const sharedRss = [
+        "https://www.omirante.pt/rss",
+        "https://mediotejo.net/feed/",
+        "https://www.rederegional.com/feed/",
+        "https://rr.sapo.pt/rss/feed/noticias",
+        "https://observador.pt/feed/"
+      ];
+      const cfgRss = Array.from(new Set([
+        ...((fontesConfig && fontesConfig[cat] && fontesConfig[cat].feeds_rss_opcionais) || []),
+        ...(cat === "nacional" || cat === "local" ? sharedRss : [])
+      ]));
+
+      const rssPromise = cfgRss.length > 0
+        ? Promise.all(cfgRss.map((feedUrl) => fetchFeedViaProxies(feedUrl))).then((resArr) => {
+            for (const items of resArr) addItems(items, "Feed Oficial");
+            storeData[cat] = sortCategoryItems(Array.from(map.values()));
+            rebuildSummariesAndEvents();
+            storeData.lastUpdated = new Date().toISOString();
+            updateUI();
+          })
+        : Promise.resolve();
+
+      const queryBatchesPromise = (async () => {
+        for (let i = 0; i < queries.length; i += batchSize) {
+          const slice = queries.slice(i, i + batchSize);
+          const results = await Promise.all(slice.map(async (q) => {
+            const rssUrl = `https://news.google.com/rss/search?q=${encodeURIComponent(q + " " + whenParam)}&hl=pt-PT&gl=PT&ceid=PT:pt-150`;
+            return fetchFeedViaProxies(rssUrl);
+          }));
+          for (const items of results) addItems(items);
+          storeData[cat] = sortCategoryItems(Array.from(map.values()));
+          rebuildSummariesAndEvents();
+          storeData.lastUpdated = new Date().toISOString();
+          updateUI();
+        }
+      })();
+
+      await Promise.all([rssPromise, queryBatchesPromise]);
+    }
+
+    async function clientFallbackFetch() {
+      if (isSyncRunning) return;
+      isSyncRunning = true;
+      const whenParam = activePeriod === "week" ? "when:7d" : "when:30d";
+      try {
+        await Promise.all(["local", "vizinhos", "distrital", "nacional"].map((cat) =>
+          fetchCategoryFast(cat, whenParam)
+        ));
+        saveLocalCache();
+      } finally {
+        isSyncRunning = false;
+      }
+    }
+
+    async function syncNews(isManual = false) {
+      const btn = document.getElementById("btnRefresh");
+      const icon = document.getElementById("refreshIcon");
+      const syncText = document.getElementById("lastSyncText");
+      btn.disabled = true;
+      icon.classList.add("spin");
+      syncText.textContent = "A sincronizar fontes oficiais...";
+
+      await clientFallbackFetch();
+
+      if (!storeData.lastUpdated) {
+        storeData.lastUpdated = new Date().toISOString();
+      }
+
+      updateUI();
+      btn.disabled = false;
+      icon.classList.remove("spin");
+      if (isManual) showToast("Boletim e fontes oficiais atualizados!");
+    }
+
+    function setPeriod(period) {
+      activePeriod = period;
+      document.getElementById("btnPeriodDay").classList.toggle("active", period === "day");
+      document.getElementById("btnPeriodWeek").classList.toggle("active", period === "week");
+      document.getElementById("dateSelector").style.display = period === "day" ? "inline-block" : "none";
+      loadLocalCache();
+      updateUI();
+      syncNews(period === "week");
+    }
+
+    function changeSelectedDate(newDate) {
+      selectedDate = newDate;
+      loadLocalCache();
+      updateUI();
+      syncNews(false);
+    }
+
+    function manualRefresh() {
+      syncNews(true);
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.getElementById("sectionHeading").textContent = SECTION_META[tab].title;
+      document.getElementById("sectionDesc").textContent = SECTION_META[tab].desc;
+      updateUI();
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll(".pill").forEach((p) => {
+        p.classList.toggle("active", p.dataset.filter === filter);
+      });
+      renderNews();
+    }
+
+    function updateUI() {
+      document.getElementById("count-local").textContent = (storeData.local || []).length;
+      document.getElementById("count-vizinhos").textContent = (storeData.vizinhos || []).length;
+      document.getElementById("count-distrital").textContent = (storeData.distrital || []).length;
+      document.getElementById("count-nacional").textContent = (storeData.nacional || []).length;
+
+      const labelPeriodo = activePeriod === "week" ? "RESUMO DA SEMANA (7 DIAS)" : `RESUMO DO DIA (${selectedDate})`;
+      document.getElementById("summaryBoxTitle").textContent = `📋 ${labelPeriodo} — ${activeTab.toUpperCase()}`;
+      document.getElementById("summaryBoxText").textContent =
+        (storeData.summaries && storeData.summaries[activeTab]) ||
+        "Clique em 'Atualizar Agora' para recolher as últimas notícias das páginas oficiais e imprensa.";
+
+      const tabItems = storeData[activeTab] || [];
+      document.getElementById("metricTotal").textContent = `${tabItems.length} Notícias`;
+      const events = storeData.events || [];
+      document.getElementById("metricEvents").textContent = `${events.length} Eventos na Agenda`;
+
+      const agendaBox = document.getElementById("agendaBox");
+      agendaBox.style.display = activeTab === "local" ? "block" : "none";
+      renderAgenda(events);
+
+      if (storeData.lastUpdated) {
+        const dt = new Date(storeData.lastUpdated);
+        document.getElementById("lastSyncText").textContent =
+          `Atualizado: ${dt.toLocaleDateString("pt-PT")} às ${dt.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" })}`;
+      }
+
+      renderNews();
+    }
+
+    function renderAgenda(events) {
+      const grid = document.getElementById("agendaGrid");
+      if (!grid) return;
+      if (!events || events.length === 0) {
+        grid.innerHTML = `<p style="font-size:0.82rem; color:#6B7280;">Sem eventos programados detetados neste momento. Atualize para verificar novos editais e iniciativas do Município e Freguesias.</p>`;
+        return;
+      }
+      grid.innerHTML = events.map((ev) => `
+        <div class="event-card">
+          <div class="event-date-badge">${escapeHtml(ev.dateTag || "EVENTO")}</div>
+          <div class="event-info">
+            <h4>${escapeHtml(ev.title)}</h4>
+            <p>${escapeHtml((ev.summary || "").slice(0, 120))}...</p>
+            <a href="${escapeHtml(ev.url)}" target="_blank" rel="noopener">📌 ${escapeHtml(ev.source)} →</a>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function getFilteredArticles(tabKey = activeTab) {
+      const list = storeData[tabKey] || [];
+      const query = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+
+      if (tabKey === activeTab) {
+        document.getElementById("f-all").textContent = list.length;
+        document.getElementById("f-chega").textContent = list.filter((x) => x.isChega).length;
+        document.getElementById("f-social").textContent = list.filter((x) => x.isSocial).length;
+        document.getElementById("f-alert").textContent = list.filter((x) => x.isUtilityAlert).length;
+      }
+
+      return list.filter((item) => {
+        if (activeFilter === "chega" && !item.isChega) return false;
+        if (activeFilter === "social" && !item.isSocial) return false;
+        if (activeFilter === "alert" && !item.isUtilityAlert) return false;
+        if (query) {
+          const hay = `${item.title} ${item.summary} ${item.source}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+    }
+
+    function formatDateTime(isoStr) {
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit" }) + " " +
+               d.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+      } catch {
+        return "--/--";
+      }
+    }
+
+    function escapeHtml(str) {
+      return (str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function shareArticle(index) {
+      const items = getFilteredArticles();
+      const item = items[index];
+      if (!item) return;
+      const text = `🇵🇹 *CHEGA V.N. da Barquinha — Boletim Informativo*\n\n*[${item.badge}]* ${item.title}\n📰 Fonte: ${item.source}\n🔗 ${item.url}`;
+      if (navigator.share) {
+        navigator.share({ title: item.title, text, url: item.url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text);
+        showToast("Notícia copiada para partilhar!");
+      }
+    }
+
+    function renderNews() {
+      const container = document.getElementById("newsList");
+      const items = getFilteredArticles();
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="empty-state"><strong>Sem notícias neste filtro.</strong><br/>Experimente selecionar <em>"Todas"</em> ou clique em <em>"Atualizar Agora"</em>.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item, idx) => {
+        const cardClass = item.isChega ? "is-chega" : item.isSocial ? "is-social" : item.isUtilityAlert ? "is-alert" : "";
+        const badgeClass = item.isPositiveAction ? "badge-feito" : item.isChega ? "badge-chega" : item.isSocial ? "badge-social" : item.isUtilityAlert ? "badge-alert" : "badge-normal";
+
+        return `
+          <article class="news-card ${cardClass}">
+            <div class="card-meta-top">
+              <span class="badge ${badgeClass}">${escapeHtml(item.badge)}</span>
+              <span class="card-time">${formatDateTime(item.pubDate)}</span>
+            </div>
+            <h3 class="news-title">
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a>
+            </h3>
+            <p class="news-summary">${escapeHtml(item.summary)}</p>
+            <div class="card-footer">
+              <span class="source-tag">📌 ${escapeHtml(item.source)}</span>
+              <div class="footer-actions">
+                <button class="share-btn" onclick="shareArticle(${idx})">📲 Partilhar</button>
+                <a class="read-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">Abrir fonte →</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function getLogoDataUrl() {
+      try {
+        const imgEl = document.getElementById("logoImg");
+        if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+          const canvas = document.createElement("canvas");
+          canvas.width = imgEl.naturalWidth;
+          canvas.height = imgEl.naturalHeight;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(imgEl, 0, 0);
+          return { dataUrl: canvas.toDataURL("image/png"), format: "PNG" };
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch("./icon-192.png?t=" + Date.now());
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        const format = (blob.type || "").includes("jpeg") || (blob.type || "").includes("jpg") ? "JPEG" : "PNG";
+        return await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result ? { dataUrl: reader.result, format } : null);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(blob);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function generatePDF(includeAllSections = false) {
+      const sectionsToPrint = includeAllSections ? ["local", "vizinhos", "distrital", "nacional"] : [activeTab];
+      const totalItems = sectionsToPrint.reduce((acc, s) => acc + (storeData[s] || []).length, 0);
+      if (totalItems === 0) {
+        showToast("Sem notícias carregadas para gerar PDF.");
+        return;
+      }
+
+      showToast("A gerar Boletim PDF...");
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const margin = 14;
+        const contentWidth = pageWidth - margin * 2;
+
+        doc.setFillColor(10, 30, 70);
+        doc.rect(0, 0, pageWidth, 34, "F");
+        doc.setFillColor(200, 16, 46);
+        doc.rect(0, 34, pageWidth, 2.5, "F");
+
+        const logoObj = await getLogoDataUrl();
+        let textStartX = margin;
+        if (logoObj && logoObj.dataUrl) {
+          try {
+            const logoSize = 22;
+            const logoY = 6;
+            doc.setFillColor(255, 255, 255);
+            doc.roundedRect(margin, logoY - 0.5, logoSize + 1, logoSize + 1, 2.5, 2.5, "F");
+            doc.addImage(logoObj.dataUrl, logoObj.format, margin + 0.5, logoY, logoSize, logoSize);
+            textStartX = margin + logoSize + 5;
+          } catch (e) {}
+        }
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12.5);
+        doc.text("PARTIDO CHEGA — CONCELHIA V.N. DA BARQUINHA", textStartX, 13);
+
+        doc.setFontSize(9.5);
+        doc.setTextColor(212, 175, 55);
+        const modeLabel = activePeriod === "week" ? "BOLETIM SEMANAL (ÚLTIMOS 7 DIAS)" : `BOLETIM DIÁRIO (${selectedDate})`;
+        doc.text(modeLabel, textStartX, 21);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(225, 232, 245);
+        doc.text(`Total de notícias: ${totalItems} | Eventos na Agenda Local: ${(storeData.events || []).length}`, textStartX, 28);
+
+        let y = 43;
+
+        const summaryText = (storeData.summaries && storeData.summaries[activeTab]) || "";
+        if (summaryText) {
+          const sumLines = doc.splitTextToSize(summaryText, contentWidth - 8);
+          const boxH = 10 + sumLines.length * 4.4;
+          doc.setFillColor(240, 245, 255);
+          doc.rect(margin, y - 3, contentWidth, boxH, "F");
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(8.5);
+          doc.setTextColor(10, 30, 70);
+          doc.text("RESUMO EXECUTIVO", margin + 4, y + 2);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8.3);
+          doc.setTextColor(31, 41, 55);
+          doc.text(sumLines, margin + 4, y + 7);
+          y += boxH + 5;
+        }
+
+        if (sectionsToPrint.includes("local") && (storeData.events || []).length > 0) {
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(9);
+          doc.setTextColor(180, 83, 9);
+          doc.text("AGENDA DE EVENTOS PROGRAMADOS NO CONCELHO", margin, y);
+          y += 5;
+          for (const ev of storeData.events.slice(0, 10)) {
+            const evLines = doc.splitTextToSize(`[${ev.dateTag}] ${ev.title} — ${ev.source}`, contentWidth - 4);
+            if (y + evLines.length * 4.5 + 4 > pageHeight - 15) {
+              doc.addPage();
+              y = 18;
+            }
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.2);
+            doc.setTextColor(17, 24, 39);
+            doc.text(evLines, margin + 2, y);
+            y += evLines.length * 4.5;
+            if (ev.url) {
+              doc.setFont("helvetica", "bold");
+              doc.setFontSize(7.4);
+              doc.setTextColor(18, 52, 120);
+              doc.textWithLink(`Hiperligação da fonte: ${ev.url}`, margin + 4, y, { url: ev.url });
+              y += 4.2;
+            }
+            y += 1.5;
+          }
+          y += 4;
+        }
+
+        for (const secKey of sectionsToPrint) {
+          const items = includeAllSections ? (storeData[secKey] || []) : getFilteredArticles(secKey);
+          if (items.length === 0) continue;
+
+          if (y > pageHeight - 28) {
+            doc.addPage();
+            y = 18;
+          }
+          doc.setFillColor(18, 52, 120);
+          doc.rect(margin, y - 4, contentWidth, 7.5, "F");
+          doc.setTextColor(255, 255, 255);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(9);
+          doc.text(`${SECTION_META[secKey].pdfTitle} (${items.length})`, margin + 3, y + 1);
+          y += 9;
+
+          items.forEach((item, idx) => {
+            const titleLines = doc.splitTextToSize(`${idx + 1}. ${item.title}`, contentWidth - 4);
+            const sumLines = doc.splitTextToSize(item.summary, contentWidth - 4);
+            const h = 11 + titleLines.length * 4.6 + sumLines.length * 4.1;
+            if (y + h > pageHeight - 14) {
+              doc.addPage();
+              y = 18;
+            }
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(7.2);
+            doc.setTextColor(200, 16, 46);
+            doc.text(`[${item.badge}] • ${formatDateTime(item.pubDate)}`, margin + 2, y);
+            y += 4.2;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.6);
+            doc.setTextColor(17, 24, 39);
+            doc.text(titleLines, margin + 2, y);
+            y += titleLines.length * 4.6;
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.4);
+            doc.setTextColor(75, 85, 99);
+            doc.text(sumLines, margin + 2, y);
+            y += sumLines.length * 4.1 + 1;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(7.6);
+            doc.setTextColor(18, 52, 120);
+            const linkLabel = item.url ? `Fonte: ${item.source} (${item.url})` : `Fonte: ${item.source}`;
+            const linkLines = doc.splitTextToSize(linkLabel, contentWidth - 4);
+            if (item.url) {
+              doc.textWithLink(linkLines[0], margin + 2, y, { url: item.url });
+              if (linkLines.length > 1) {
+                y += 3.8;
+                doc.textWithLink(linkLines.slice(1).join(" "), margin + 2, y, { url: item.url });
+              }
+            } else {
+              doc.text(linkLines, margin + 2, y);
+            }
+            y += 5.8;
+          });
+        }
+
+        const tag = activePeriod === "week" ? "SEMANAL" : selectedDate;
+        const fileName = `CHEGA_VNBarquinha_Boletim_${tag}.pdf`;
+        doc.save(fileName);
+        showToast(`PDF "${fileName}" descarregado!`);
+      } catch (e) {
+        showToast("Erro ao gerar PDF.");
+      }
+    }
+
+    let deferredInstallPrompt = null;
+
+    function isStandaloneApp() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function updateInstallButtonVisibility() {
+      const btn = document.getElementById("btnInstallApp");
+      if (!btn) return;
+      btn.style.display = isStandaloneApp() ? "none" : "inline-flex";
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonVisibility();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      updateInstallButtonVisibility();
+      showToast("Aplicação instalada com sucesso!");
+    });
+
+    async function installPWA() {
+      if (isStandaloneApp()) {
+        showToast("A aplicação já se encontra instalada.");
+        updateInstallButtonVisibility();
+        return;
+      }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === "accepted") {
+          showToast("A instalar a aplicação...");
+        } else {
+          showToast("Instalação cancelada.");
+        }
+        return;
+      }
+      const ua = navigator.userAgent || "";
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      if (isIOS) {
+        showToast("No iPhone/iPad: toque em Partilhar (↑) e depois em 'Adicionar ao Ecrã Principal'.");
+      } else {
+        showToast("Para instalar, abra o menu do navegador (⋮) e escolha 'Instalar aplicação' ou 'Adicionar ao ecrã principal'.");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", updateInstallButtonVisibility);
+    window.addEventListener("load", updateInstallButtonVisibility);
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    if ("serviceWorker" in navigator) {
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").then((reg) => {
+          reg.update().catch(() => {});
+          if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          reg.addEventListener("updatefound", () => {
+            const nw = reg.installing;
+            if (nw) nw.addEventListener("statechange", () => {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                nw.postMessage({ type: "SKIP_WAITING" });
+              }
+            });
+          });
+        }).catch(() => {});
+      });
+    }
+
+    let musicPlaying = false;
+    let userMutedMusic = false;
+
+    function syncMusicButtonUI() {
+      const btn = document.getElementById("btnMusic");
+      if (!btn) return;
+      if (musicPlaying) {
+        btn.classList.add("playing");
+        btn.textContent = "🎵 Música: ON";
+      } else {
+        btn.classList.remove("playing");
+        btn.textContent = "🎵 Música: OFF";
+      }
+    }
+
+    function attemptMusicPlay() {
+      if (userMutedMusic) return;
+      const audio = document.getElementById("bgMusic");
+      if (!audio) return;
+      audio.play().then(() => {
+        musicPlaying = true;
+        syncMusicButtonUI();
+      }).catch(() => {
+        musicPlaying = false;
+        syncMusicButtonUI();
+      });
+    }
+
+    function toggleMusic() {
+      const audio = document.getElementById("bgMusic");
+      if (!audio) return;
+      if (audio.paused) {
+        userMutedMusic = false;
+        audio.play().then(() => {
+          musicPlaying = true;
+          syncMusicButtonUI();
+          showToast("Música da app ligada (ON).");
+        }).catch(() => {
+          musicPlaying = false;
+          syncMusicButtonUI();
+          showToast("Não foi possível iniciar o áudio neste dispositivo.");
+        });
+      } else {
+        userMutedMusic = true;
+        audio.pause();
+        musicPlaying = false;
+        syncMusicButtonUI();
+        showToast("Música da app desligada (OFF).");
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      syncMusicButtonUI();
+      attemptMusicPlay();
+    });
+    document.addEventListener("pointerdown", () => {
+      if (!userMutedMusic) {
+        attemptMusicPlay();
+      }
+    }, { once: true });
+
+    try {
+      Object.keys(localStorage).forEach((k) => {
+        if (k.startsWith("chega_v2_4_") || k.startsWith("chega_v2_5_") || k.startsWith("chega_v2_6_") || k.startsWith("chega_v2_7_0")) {
+          localStorage.removeItem(k);
+        }
+      });
+    } catch (e) {}
+
+    initDateSelector();
+    loadFontesConfigClient();
+    loadLocalCache();
+    updateUI();
+    syncNews(true);
+
+    setInterval(() => {
+      if (!document.hidden) {
+        syncNews(false);
+      }
+    }, 10 * 60 * 1000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        syncNews(false);
+      }
+    });
+  </script>
+</body>
+</html>

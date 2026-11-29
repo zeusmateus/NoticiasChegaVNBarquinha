@@ -1,0 +1,286 @@
+{
+  "version": "V2.7 (Beta)",
+  "nota": "V2.2 (Beta): Recolha ultra-abrangente de noticias, mercados de Natal, eventos e agendas em Local, Concelhos Vizinhos, Distrital e Nacional (Parlamento, leis aprovadas e OE), sem bloqueios excessivos a outros partidos (apenas sem os favorecer e favorecendo o CHEGA + criticas), com hiperligacoes clicaveis no PDF.",
+  "local": {
+    "paginas_oficiais_web_e_redes": [
+      {
+        "nome": "Facebook Direto: Camara Municipal de Vila Nova da Barquinha",
+        "url": "https://www.facebook.com/share/1EmBYXCzT2/",
+        "query": "site:facebook.com (\"Vila Nova da Barquinha\" OR \"CMBarquinha\" OR \"Camara Municipal de Vila Nova da Barquinha\" OR \"Câmara Municipal de Vila Nova da Barquinha\" OR \"Município de Vila Nova da Barquinha\")"
+      },
+      {
+        "nome": "Facebook Direto: Partido CHEGA Vila Nova da Barquinha",
+        "url": "https://www.facebook.com/share/1JPvQ2VEVF/",
+        "query": "site:facebook.com (\"CHEGA\" \"Vila Nova da Barquinha\" OR \"Concelhia de Vila Nova da Barquinha\")"
+      },
+      {
+        "nome": "Instagram Direto: CHEGA Vila Nova da Barquinha",
+        "url": "https://www.instagram.com/chegavilanovadabarquinha?fqnt=MTFoeDFrcTd5ajl2dQ==",
+        "query": "site:instagram.com (\"chegavilanovadabarquinha\" OR (\"CHEGA\" \"Vila Nova da Barquinha\"))"
+      },
+      {
+        "nome": "Facebook Direto: Junta de Freguesia de Tancos",
+        "url": "https://www.facebook.com/share/1CcWSYuViu/",
+        "query": "site:facebook.com (\"Tancos\" \"Barquinha\" OR \"Junta de Freguesia de Tancos\" OR \"Freguesia de Tancos\")"
+      },
+      {
+        "nome": "Facebook Direto: Junta de Freguesia de Praia do Ribatejo",
+        "url": "https://www.facebook.com/share/1JXSAZUkbC/",
+        "query": "site:facebook.com (\"Praia do Ribatejo\" \"Barquinha\" OR \"Junta de Freguesia de Praia do Ribatejo\" OR \"Freguesia de Praia do Ribatejo\")"
+      },
+      {
+        "nome": "Municipio de Vila Nova da Barquinha (Site Oficial)",
+        "url": "https://www.cm-vnbarquinha.pt",
+        "query": "site:cm-vnbarquinha.pt (\"Vila Nova da Barquinha\" OR \"Atalaia\" OR \"Tancos\" OR \"Praia do Ribatejo\")"
+      },
+      {
+        "nome": "YouTube: Municipio V.N. Barquinha (CMBarquinha)",
+        "url": "https://www.youtube.com/@CMBarquinha",
+        "query": "site:youtube.com (\"CMBarquinha\" OR \"Vila Nova da Barquinha\")"
+      },
+      {
+        "nome": "Facebook Direto: Agrupamento de Escolas de Vila Nova da Barquinha",
+        "url": "https://www.facebook.com/share/1FnTmmtwZ4/",
+        "query": "site:facebook.com (\"Agrupamento de Escolas\" \"Vila Nova da Barquinha\")"
+      },
+      {
+        "nome": "Facebook Direto: Bombeiros Voluntarios de Vila Nova da Barquinha",
+        "url": "https://www.facebook.com/share/19iKd9NMua/",
+        "query": "site:facebook.com (\"Bombeiros Voluntarios\" \"Vila Nova da Barquinha\")"
+      },
+      {
+        "nome": "Facebook Direto: Junta de Freguesia de Atalaia (V.N. da Barquinha)",
+        "url": "https://www.facebook.com/share/1CV63kEj7j/",
+        "query": "site:facebook.com (\"Atalaia\" (\"Vila Nova da Barquinha\" OR \"Barquinha\" OR \"CMBarquinha\") OR \"Junta de Freguesia da Atalaia\") -seixal -fundão -fundao -lourinhã -lourinha -brasil"
+      }
+    ],
+    "feeds_rss_opcionais": [
+      "https://www.omirante.pt/rss",
+      "https://mediotejo.net/feed/",
+      "https://www.rederegional.com/feed/"
+    ]
+  },
+  "distrital": {
+    "paginas_oficiais_web_e_redes": [
+      {
+        "nome": "Portal Oficial CHEGA Distrital de Santarem",
+        "url": "https://partidochega.pt/index.php/distrital_santarem/",
+        "query": "site:partidochega.pt \"distrital_santarem\" OR \"Distrital de Santarem\""
+      },
+      {
+        "nome": "Facebook: CHEGA - Distrital de Santarem",
+        "url": "https://www.facebook.com/share/198v75Ahb9/",
+        "query": "site:facebook.com \"CHEGA\" \"Distrital de Santarem\""
+      },
+      {
+        "nome": "Facebook: Radio Antena Livre",
+        "url": "https://www.facebook.com/share/1LzcCBugck/",
+        "query": "site:antenalivre.pt OR (site:facebook.com \"Antena Livre\" Abrantes OR Santarem)"
+      },
+      {
+        "nome": "Facebook: Radio Hertz Tomar",
+        "url": "https://www.facebook.com/share/18rXVbCsDm/",
+        "query": "site:radiohertz.pt OR (site:facebook.com \"Radio Hertz\" Tomar)"
+      },
+      {
+        "nome": "Facebook: Torres Novas FM",
+        "url": "https://www.facebook.com/share/1DsJ7MVcgf/",
+        "query": "site:facebook.com \"Torres Novas FM\""
+      },
+      {
+        "nome": "Facebook: Emissor Regional do Zezere",
+        "url": "https://www.facebook.com/share/1Z8jF1L812/",
+        "query": "site:facebook.com \"Emissor Regional do Zezere\""
+      },
+      {
+        "nome": "Facebook: Radio ABC Portugal (Ourem)",
+        "url": "https://www.facebook.com/share/1CrjRW7Mni/",
+        "query": "site:facebook.com \"ABC Portugal\" Ourem"
+      },
+      {
+        "nome": "Facebook: Radio Tagide (Tramagal / Abrantes)",
+        "url": "https://www.facebook.com/share/1CWBc26ikt/",
+        "query": "site:facebook.com \"Radio Tagide\""
+      },
+      {
+        "nome": "Facebook: Radio Condestavel",
+        "url": "https://www.facebook.com/share/1FThC27ZCM/",
+        "query": "site:radiocondestavel.pt OR (site:facebook.com \"Radio Condestavel\")"
+      },
+      {
+        "nome": "Facebook: Medio Tejo",
+        "url": "https://www.facebook.com/share/1TaokzXpR1/",
+        "query": "site:mediotejo.net OR (site:facebook.com \"Medio Tejo\")"
+      },
+      {
+        "nome": "Facebook: O Mirante",
+        "url": "https://www.facebook.com/share/1CQ4iQ7V7Z/",
+        "query": "site:omirante.pt OR (site:facebook.com \"O Mirante\")"
+      },
+      {
+        "nome": "Facebook: Jornal Cidade de Tomar",
+        "url": "https://www.facebook.com/share/1EPYY78xU7/",
+        "query": "site:cidadedetomar.pt OR (site:facebook.com \"Cidade de Tomar\")"
+      },
+      {
+        "nome": "Facebook: O Templario",
+        "url": "https://www.facebook.com/share/1CcXukMYTY/",
+        "query": "site:otemplario.pt OR (site:facebook.com \"O Templario\" Tomar)"
+      },
+      {
+        "nome": "Facebook: Jornal Torrejano",
+        "url": "https://www.facebook.com/share/19wyU4KoaJ/",
+        "query": "site:jornaltorrejano.pt OR (site:facebook.com \"Jornal Torrejano\")"
+      },
+      {
+        "nome": "Facebook: Jornal O Almonda",
+        "url": "https://www.facebook.com/share/1CPMFGHuB9/",
+        "query": "site:oalmonda.pt OR (site:facebook.com \"O Almonda\")"
+      },
+      {
+        "nome": "Facebook: Jornal Noticias de Ourem",
+        "url": "https://www.facebook.com/share/1GBymMZp93/",
+        "query": "site:noticiasdeourem.pt OR (site:facebook.com \"Noticias de Ourem\")"
+      },
+      {
+        "nome": "Facebook: Entroncamento Online / EOL",
+        "url": "https://www.facebook.com/share/1F2UutNPk3/",
+        "query": "site:entroncamentoonline.pt OR (site:facebook.com \"Entroncamento Online\")"
+      },
+      {
+        "nome": "Programação Cultural & Natal — Santarém",
+        "url": "https://www.santaremcultura.pt/index.php/programacao",
+        "query": "(\"Santarém\" OR \"Santarem\" OR \"Médio Tejo\" OR \"Medio Tejo\") (\"Mercado de Natal\" OR \"Natal\" OR programação OR programacao OR evento OR agenda)"
+      }
+    ],
+    "feeds_rss_opcionais": [
+      "https://www.rederegional.com/feed/",
+      "https://correiodoribatejo.pt/feed/",
+      "https://entroncamentoonline.pt/feed/"
+    ]
+  },
+  "nacional": {
+    "paginas_oficiais_web_e_redes": [
+      {
+        "nome": "Portal Oficial Partido CHEGA",
+        "url": "https://partidochega.pt/",
+        "query": "site:partidochega.pt"
+      },
+      {
+        "nome": "Facebook: Partido CHEGA",
+        "url": "https://www.facebook.com/share/1DFEEQKHrc/",
+        "query": "site:facebook.com/PartidoChegaOficial OR (site:facebook.com \"Partido CHEGA\" Portugal)"
+      },
+      {
+        "nome": "Facebook: Grupo Parlamentar do CHEGA",
+        "url": "https://www.facebook.com/share/1QcGf2Ey9S/",
+        "query": "site:facebook.com \"Grupo Parlamentar do CHEGA\""
+      },
+      {
+        "nome": "Facebook: Presidente Andre Ventura",
+        "url": "https://www.facebook.com/share/1MQNGt4A4R/",
+        "query": "site:facebook.com \"Andre Ventura\" CHEGA Portugal"
+      },
+      {
+        "nome": "YouTube Oficial: CHEGA TV (@CHEGATV)",
+        "url": "https://www.youtube.com/@CHEGATV",
+        "query": "site:youtube.com \"CHEGATV\" OR \"Partido CHEGA\""
+      },
+      {
+        "nome": "Facebook: SIC Noticias",
+        "url": "https://www.facebook.com/share/1MEHVKByJk/",
+        "query": "site:sicnoticias.pt CHEGA OR \"Vila Nova da Barquinha\" OR Santarem"
+      },
+      {
+        "nome": "Facebook: CNN Portugal",
+        "url": "https://www.facebook.com/share/1DwLwMnPb6/",
+        "query": "site:cnnportugal.iol.pt CHEGA OR \"Vila Nova da Barquinha\" OR Santarem"
+      },
+      {
+        "nome": "Facebook: RTP Noticias",
+        "url": "https://www.facebook.com/share/1D7p9qUvKh/",
+        "query": "site:rtp.pt/noticias CHEGA OR \"Vila Nova da Barquinha\" OR Santarem"
+      },
+      {
+        "nome": "Facebook: CMTV",
+        "url": "https://www.facebook.com/share/1DypcvM8yo/",
+        "query": "site:cmjornal.pt CHEGA OR \"Vila Nova da Barquinha\" OR Santarem"
+      },
+      {
+        "nome": "Facebook: Canal NOW",
+        "url": "https://www.facebook.com/share/1C8ksMHwQw/",
+        "query": "site:nowcanal.pt CHEGA OR \"Vila Nova da Barquinha\" OR Santarem"
+      },
+      {
+        "nome": "Facebook: Autoridade Nacional de Emergencia e Protecao Civil",
+        "url": "https://www.facebook.com/share/1JCZnYe5L3/",
+        "query": "site:facebook.com (\"Autoridade Nacional de Emergencia e Protecao Civil\" OR \"Protecao Civil\" Portugal)"
+      },
+      {
+        "nome": "Assembleia da República — Parlamento & Orçamento do Estado",
+        "url": "http://www.parlamento.pt/Paginas/2026/outubro/Orcamento-do-Estado-para-2026.aspx",
+        "query": "(CHEGA OR Parlamento OR \"Assembleia da República\" OR \"Orçamento do Estado\" OR OE2027 OR \"lei aprovada\" OR \"leis aprovadas\")"
+      },
+      {
+        "nome": "Mercados de Natal & Eventos Nacionais — Portugal",
+        "url": "https://aondevamos.pt/vila-nova-da-barquinha/mercados-de-natal/mercado-de-natal-vila-nova-de-barquinha/",
+        "query": "(\"Mercado de Natal\" OR \"Mercados de Natal\" OR evento OR agenda) Portugal"
+      }
+    ],
+    "feeds_rss_opcionais": [
+      "https://feeds.feedburner.com/PublicoRSS",
+      "https://rr.sapo.pt/rss/feed/noticias",
+      "https://observador.pt/feed/",
+      "https://www.cmjornal.pt/rss"
+    ]
+  },
+  "vizinhos": {
+    "paginas_oficiais_web_e_redes": [
+      {
+        "nome": "Município do Entroncamento (Câmara & CHEGA)",
+        "url": "https://www.cm-entroncamento.pt",
+        "query": "(\"Entroncamento\" (CHEGA OR \"Câmara Municipal\" OR câmara OR presidente OR autárquicas OR evento OR agenda)) -brasil -aracaju"
+      },
+      {
+        "nome": "Jornal Torrejano (Torres Novas)",
+        "url": "https://www.facebook.com/share/19wyU4KoaJ/",
+        "query": "site:jornaltorrejano.pt OR (site:facebook.com \"Jornal Torrejano\") OR (\"Torres Novas\" -brasil -aracaju)"
+      },
+      {
+        "nome": "Radio Hertz Tomar",
+        "url": "https://www.facebook.com/share/18rXVbCsDm/",
+        "query": "site:radiohertz.pt OR (site:facebook.com \"Radio Hertz\" Tomar)"
+      },
+      {
+        "nome": "Jornal Cidade de Tomar",
+        "url": "https://www.facebook.com/share/1EPYY78xU7/",
+        "query": "site:cidadedetomar.pt OR (site:facebook.com \"Cidade de Tomar\")"
+      },
+      {
+        "nome": "O Templario (Tomar)",
+        "url": "https://www.facebook.com/share/1CcXukMYTY/",
+        "query": "site:otemplario.pt OR (site:facebook.com \"O Templario\" Tomar)"
+      },
+      {
+        "nome": "Entroncamento Online / EOL",
+        "url": "https://www.facebook.com/share/1F2UutNPk3/",
+        "query": "site:entroncamentoonline.pt OR (site:facebook.com \"Entroncamento Online\")"
+      },
+      {
+        "nome": "Radio Antena Livre (Abrantes)",
+        "url": "https://www.facebook.com/share/1LzcCBugck/",
+        "query": "site:antenalivre.pt OR (site:facebook.com \"Antena Livre\" Abrantes)"
+      },
+      {
+        "nome": "Concelhos Vizinhos — Constância e Golegã",
+        "url": "https://mediotejo.net",
+        "query": "(\"Constância\" OR \"Constancia\" OR \"Golegã\" OR \"Golega\") (câmara OR camara OR município OR junta OR evento OR feira) -brasil -aracaju"
+      },
+      {
+        "nome": "Agenda CIMT — Médio Tejo",
+        "url": "http://agenda.mediotejo.pt/",
+        "query": "(\"Torres Novas\" OR \"Tomar\" OR \"Entroncamento\" OR \"Constância\" OR \"Constancia\" OR \"Abrantes\" OR \"Golegã\" OR \"Golega\") (\"Mercado de Natal\" OR \"Natal\" OR evento OR agenda OR feira OR concerto OR festa)"
+      }
+    ]
+  }
+}
