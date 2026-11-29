@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chega-vnbarquinha-v2.7.1-static';
+const CACHE_NAME = 'chega-vnbarquinha-v3.0-beta';
 const ASSETS = ['./', './index.html', './manifest.json', './fontes-config.json', './icon-192.png', './icon-512.png', './musica.mp3'];
 
 self.addEventListener('install', (e) => {

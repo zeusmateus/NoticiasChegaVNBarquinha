@@ -1,10 +1,10 @@
-# CHEGA V.N. da Barquinha — Radar Informativo V2.7.1 (Estático)
+# CHEGA V.N. da Barquinha — Radar Informativo V3.0 (BETA)
 
-Pacote pronto a publicar como site estático em plataformas como **Vercel**, **GitHub Pages** ou **Cloudflare Pages** sem depender de funções serverless do Netlify.
+Pacote atualizado para a versão **V3.0 (BETA)**.
 
 ## Ficheiros incluídos
-- `index.html` — Aplicação web/PWA corrigida e adaptada para recolha direta no navegador.
-- `sw.js` — Service Worker atualizado com os ícones e áudio em cache.
+- `index.html` — Aplicação web/PWA atualizada para a versão V3.0 (BETA).
+- `sw.js` — Service Worker atualizado com cache `chega-vnbarquinha-v3.0-beta`.
 - `manifest.json` — Configuração PWA.
 - `fontes-config.json` — Configuração de fontes locais, concelhos vizinhos, distrital e nacional.
 - `icon-192.png` e `icon-512.png` — Ícones da aplicação.

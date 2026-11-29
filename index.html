@@ -690,7 +690,7 @@
       <div class="brand-box">
         <img src="./icon-192.png" alt="CHEGA Concelhia V.N. da Barquinha" class="brand-logo" id="logoImg" />
         <div class="brand-titles">
-          <h1>CHEGA • V.N. da Barquinha <span class="official-pill">V2.7.1</span></h1>
+          <h1>CHEGA • V.N. da Barquinha <span class="official-pill">V3.0 (BETA)</span></h1>
           <p>Boletim Diário & Resumo Semanal • Concelho, Santarém & Nacional</p>
         </div>
       </div>
@@ -705,7 +705,7 @@
           <a class="btn-top-fb" id="btnTopFb" href="https://www.facebook.com/share/1JPvQ2VEVF/" target="_blank" rel="noopener" title="Facebook oficial do CHEGA V.N. da Barquinha">📘 FB</a>
           <a class="btn-top-ig" id="btnTopIg" href="https://www.instagram.com/chegavilanovadabarquinha?fqnt=MTFoeDFrcTd5ajl2dQ==" target="_blank" rel="noopener" title="Instagram oficial do CHEGA V.N. da Barquinha">📸 IG</a>
           <button class="btn-install" id="btnInstallApp" onclick="installPWA()" title="Instalar a aplicação no dispositivo">📲 Instalar App</button>
-          <audio id="bgMusic" src="./musica.mp3" loop preload="auto"></audio>
+          <audio id="bgMusic" src="./musica.mp3" autoplay loop preload="auto"></audio>
           <select id="dateSelector" class="date-select" aria-label="Selecionar dia" onchange="changeSelectedDate(this.value)"></select>
         </div>
         <div class="last-sync-text" id="lastSyncText">A sincronizar fontes oficiais...</div>
@@ -808,7 +808,7 @@
     <div class="creator-badge">
       Projeto desenvolvido por <strong>João Louro</strong><br/>
       <span class="militante-tag">Militante do Partido CHEGA N.º 63239</span><br/>
-      <span class="version-tag">Versão da app: V2.7.1 (Estática / Multi-Host)</span>
+      <span class="version-tag">Versão da app: 3.0 Beta</span>
     </div>
   </footer>
 
@@ -915,7 +915,7 @@
     }
 
     function getCacheKey() {
-      return activePeriod === "week" ? "chega_v2_7_1_week" : "chega_v2_7_1_day_" + selectedDate;
+      return activePeriod === "week" ? "chega_v3_0_beta_week" : "chega_v3_0_beta_day_" + selectedDate;
     }
 
     function loadLocalCache() {
@@ -1835,13 +1835,14 @@
       });
     }
 
-    let musicPlaying = false;
+    let musicPlaying = true;
     let userMutedMusic = false;
 
     function syncMusicButtonUI() {
       const btn = document.getElementById("btnMusic");
       if (!btn) return;
-      if (musicPlaying) {
+      const wantOn = musicPlaying && !userMutedMusic;
+      if (wantOn) {
         btn.classList.add("playing");
         btn.textContent = "🎵 Música: ON";
       } else {
@@ -1850,13 +1851,19 @@
       }
     }
 
-    function attemptMusicPlay() {
+    function attemptMusicPlay(showNoticeOnUnlock = false) {
       if (userMutedMusic) return;
       const audio = document.getElementById("bgMusic");
       if (!audio) return;
+      audio.muted = false;
+      audio.volume = 1.0;
       audio.play().then(() => {
+        const wasPaused = !musicPlaying;
         musicPlaying = true;
         syncMusicButtonUI();
+        if (showNoticeOnUnlock && wasPaused) {
+          showToast("Música iniciada (ON).");
+        }
       }).catch(() => {
         musicPlaying = false;
         syncMusicButtonUI();
@@ -1866,39 +1873,58 @@
     function toggleMusic() {
       const audio = document.getElementById("bgMusic");
       if (!audio) return;
-      if (audio.paused) {
+      if (!userMutedMusic && (!audio.paused || musicPlaying)) {
+        userMutedMusic = true;
+        musicPlaying = false;
+        audio.pause();
+        syncMusicButtonUI();
+        showToast("Música da app desligada (OFF).");
+      } else {
         userMutedMusic = false;
+        musicPlaying = true;
+        syncMusicButtonUI();
         audio.play().then(() => {
           musicPlaying = true;
           syncMusicButtonUI();
           showToast("Música da app ligada (ON).");
         }).catch(() => {
-          musicPlaying = false;
-          syncMusicButtonUI();
-          showToast("Não foi possível iniciar o áudio neste dispositivo.");
+          showToast("Toque novamente para iniciar o áudio.");
         });
-      } else {
-        userMutedMusic = true;
-        audio.pause();
-        musicPlaying = false;
+      }
+    }
+
+    function unlockMusicOnFirstGesture() {
+      if (userMutedMusic) return;
+      const audio = document.getElementById("bgMusic");
+      if (audio && audio.paused) {
+        attemptMusicPlay(true);
+      } else if (audio && !audio.paused) {
+        musicPlaying = true;
         syncMusicButtonUI();
-        showToast("Música da app desligada (OFF).");
       }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      syncMusicButtonUI();
-      attemptMusicPlay();
-    });
-    document.addEventListener("pointerdown", () => {
-      if (!userMutedMusic) {
-        attemptMusicPlay();
+      const audio = document.getElementById("bgMusic");
+      if (audio) {
+        audio.autoplay = true;
+        audio.load();
       }
-    }, { once: true });
+      syncMusicButtonUI();
+      attemptMusicPlay(false);
+    });
+
+    window.addEventListener("load", () => {
+      attemptMusicPlay(false);
+    });
+
+    ["pointerdown", "touchstart", "keydown", "click"].forEach((evtName) => {
+      document.addEventListener(evtName, unlockMusicOnFirstGesture, { passive: true });
+    });
 
     try {
       Object.keys(localStorage).forEach((k) => {
-        if (k.startsWith("chega_v2_4_") || k.startsWith("chega_v2_5_") || k.startsWith("chega_v2_6_") || k.startsWith("chega_v2_7_0")) {
+        if (k.startsWith("chega_v2_4_") || k.startsWith("chega_v2_5_") || k.startsWith("chega_v2_6_") || k.startsWith("chega_v2_7_1", "chega_v2_7_0")) {
           localStorage.removeItem(k);
         }
       });
